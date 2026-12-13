@@ -1,0 +1,17 @@
+{
+  "name": "public",
+  "note": "Default DTXify kit. Hats, kick, toms and cymbal are synthesised by DTXify. C/D is sd_pub.wav (CC0 TR-808 one-shot plus DTXify-synthesised body and wire tail).",
+  "licence": "DTXify synthesis plus CC0 1.0 Universal TR-808 snare one-shot (Michael Fischer / Technopolis, 1994; TidalCycles repackage).",
+  "source": "https://github.com/tidalcycles/sounds-tr808-fischer",
+  "licence_file": "https://github.com/tidalcycles/sounds-tr808-fischer/blob/main/LICENSE",
+  "samples": {
+    "hh": "hh.wav",
+    "hho": "hho.wav",
+    "bd": "bd.wav",
+    "tt": "tt.wav",
+    "lt": "lt.wav",
+    "ft": "ft.wav",
+    "cy": "cy.wav",
+    "sd": "sd_pub.wav"
+  }
+}

@@ -1,0 +1,53 @@
+# DTXify .gitignore
+# runtime / caches / personal
+python/
+_work/
+settings.json
+*.log
+*_error.log
+__pycache__/
+*.pyc
+.numba_cache/
+.venv/
+backup_*/
+backup_before_*/
+*_backup*
+UPDATE_README.txt
+GITHUB_UPLOAD_GUIDE_zh.md
+
+# large binaries -> GitHub Release only
+*.exe
+*.dll
+*.pyd
+ffmpeg/
+models/
+*.safetensors
+*.ckpt
+*.pth
+
+# build outputs / archives
+build/
+dist/
+dist_release/
+*.zip
+*.7z
+songs_out/
+
+# unused leftovers
+opencc_*.txt
+
+# audio and charts (users' songs); only the public kit is allowed
+*.mp3
+*.ogg
+*.flac
+*.m4a
+*.wav
+!kits/public/*.wav
+*.dtx
+SET.def
+
+# OS / editor
+Thumbs.db
+.DS_Store
+.vscode/
+.idea/

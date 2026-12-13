@@ -1,0 +1,55 @@
+/* {{APP_NAME}} launcher: does the same as {{LAUNCHER}} (starts gui.py with the bundled
+   python\pythonw.exe, no console window). Built on Linux with mingw-w64; see build_exe.sh. */
+#define UNICODE
+#define _UNICODE
+#include <windows.h>
+#include <shlobj.h>
+#include <wchar.h>
+
+static void setenv_rel(const wchar_t *name, const wchar_t *dir, const wchar_t *rel) {
+    wchar_t buf[MAX_PATH * 2];
+    _snwprintf(buf, MAX_PATH * 2, L"%s%s", dir, rel);
+    SetEnvironmentVariableW(name, buf);
+}
+
+int WINAPI wWinMain(HINSTANCE hInst, HINSTANCE hPrev, LPWSTR lpCmd, int nShow) {
+    wchar_t dir[MAX_PATH * 2], exe[MAX_PATH * 2], gui[MAX_PATH * 2], cmd[MAX_PATH * 4], lad[MAX_PATH];
+    DWORD n = GetModuleFileNameW(NULL, dir, MAX_PATH * 2);
+    if (n == 0 || n >= MAX_PATH * 2) return 1;
+    wchar_t *slash = wcsrchr(dir, L'\\');
+    if (slash) *(slash + 1) = 0;
+    SetCurrentDirectoryW(dir);
+
+    _snwprintf(exe, MAX_PATH * 2, L"%spython\\pythonw.exe", dir);
+    _snwprintf(gui, MAX_PATH * 2, L"%sgui.py", dir);
+    if (GetFileAttributesW(exe) == INVALID_FILE_ATTRIBUTES || GetFileAttributesW(gui) == INVALID_FILE_ATTRIBUTES) {
+        MessageBoxW(NULL, L"The \"python\" folder or gui.py is missing.\nPlease extract the whole {{APP_NAME}} zip first.",
+                    L"{{APP_NAME}}", MB_ICONERROR | MB_OK);
+        return 1;
+    }
+
+    SetEnvironmentVariableW(L"PYTHONHOME", NULL);
+    SetEnvironmentVariableW(L"PYTHONPATH", NULL);
+    SetEnvironmentVariableW(L"PYTHONNOUSERSITE", L"1");
+    SetEnvironmentVariableW(L"PYTHONDONTWRITEBYTECODE", L"1");
+    setenv_rel(L"HF_HOME", dir, L"models\\huggingface");
+    SetEnvironmentVariableW(L"HF_HUB_OFFLINE", L"1");
+    SetEnvironmentVariableW(L"TRANSFORMERS_OFFLINE", L"1");
+    setenv_rel(L"TORCH_HOME", dir, L"models\\torch");
+    if (SUCCEEDED(SHGetFolderPathW(NULL, CSIDL_LOCAL_APPDATA, NULL, 0, lad))) {
+        wchar_t nb[MAX_PATH * 2];
+        _snwprintf(nb, MAX_PATH * 2, L"%s\\{{APP_ID}}\\numba_cache", lad);
+        SetEnvironmentVariableW(L"NUMBA_CACHE_DIR", nb);
+    }
+
+    _snwprintf(cmd, MAX_PATH * 4, L"\"%s\" \"%s\"", exe, gui);
+    STARTUPINFOW si; PROCESS_INFORMATION pi;
+    ZeroMemory(&si, sizeof(si)); si.cb = sizeof(si);
+    ZeroMemory(&pi, sizeof(pi));
+    if (!CreateProcessW(exe, cmd, NULL, NULL, FALSE, CREATE_NO_WINDOW, NULL, dir, &si, &pi)) {
+        MessageBoxW(NULL, L"Could not start the bundled Python (python\\pythonw.exe).", L"{{APP_NAME}}", MB_ICONERROR | MB_OK);
+        return 1;
+    }
+    CloseHandle(pi.hThread); CloseHandle(pi.hProcess);
+    return 0;
+}

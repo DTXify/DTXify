@@ -1,0 +1,24 @@
+ADTOF-pytorch (vendored): attribution and licence status
+=========================================================
+
+This folder contains the PyTorch port of the ADTOF "Frame-RNN" drum-transcription model:
+  Code:    https://github.com/xavriley/ADTOF-pytorch   (Xavier Riley)
+  Original ADTOF project and model: https://github.com/MZehren/ADTOF
+           M. Zehren, M. Alunno, P. Bientinesi - "ADTOF: A large dataset of non-synthetic music for automatic
+           drum transcription", ISMIR 2021; "High-Quality and Reproducible Automatic Drum Transcription from
+           Crowdsourced Data", Signals 2023, 4, 768-787, https://doi.org/10.3390/signals4040042
+
+Model weights (src/adtof_pytorch/data/adtof_frame_rnn_pytorch_weights.pth)
+  Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0), from upstream
+  ADTOF. Non-commercial use only; adaptations must be shared under the same licence.
+  Full text: ../../LICENSES/LICENSE-CC-BY-NC-SA-4.0.txt
+
+Port code (src/adtof_pytorch/*.py)
+  The upstream repository has no LICENSE file (checked 2026-12-12). In issue #3 the author wrote
+  (2026-09-02): "I'll add an MIT licence for the code. The weights are derived from the upstream CC BY-NC-SA 4.0
+  so that would still apply." As of 2026-12-12 that file has not been added, so the code is, formally, under
+  the default "all rights reserved". It is included here, unchanged except audio.py (see below), on the basis of
+  that statement, with this attribution. When upstream adds its LICENSE, copy it here.
+  Modification by DTXify: audio.py imports _librosa_lite (a numba-free excerpt of librosa 1.0.1, ISC licence,
+  notice inside the file) instead of librosa. _librosa_lite.py is the only added file.
+  Contact for removal requests: DTXify@outlook.com

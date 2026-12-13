@@ -1,0 +1,117 @@
+DTXify - third-party components and licences
+============================================
+
+Last checked: 2026-12-12. "Checked" means the licence text or project page was opened on that date.
+Non-commercial notice: because of the ADTOF and Demucs model weights, this package may be used for
+NON-COMMERCIAL purposes only.
+
+1. DTXify's own code (autochart_core.py, gui.py, i18n.py, branding.py, launchers, tools/, DTXify.ico)
+   Licence: MIT (LICENSE.txt), Copyright (c) 2026 DTXify. The MIT licence covers ONLY these files and
+   DTXify's own synthesised drum sounds. It does not cover anything listed below.
+   Inspired by DTXMania (c) 2000 FROM / Kenji Yamazaki. Not affiliated with or endorsed by the DTXMania
+   project. DTXify bundles no DTXMania code; it only writes files that DTXManiaNX
+   (https://github.com/limyz/DTXmaniaNX) can read.
+
+2. Demucs v4 (htdemucs) - drum / accompaniment separation
+   Code: MIT, Copyright (c) Meta Platforms, Inc. and affiliates (LICENSE-demucs-MIT.txt).
+   Source: https://github.com/facebookresearch/demucs  (demucs 4.1.0 is bundled)
+   Model weights (models/huggingface/.../955717e8.safetensors, bundled): NOT covered by the MIT licence.
+   The author wrote in https://github.com/facebookresearch/demucs/issues/327 that the weights "are provided
+   only for scientific purposes". A Hugging Face mirror is tagged "mit" but that tag is disputed and not
+   confirmed by the author. DTXify therefore treats these weights as research / NON-COMMERCIAL only.
+
+3. ADTOF - drum transcription
+   Model weights (vendor/ADTOF-pytorch/src/adtof_pytorch/data/adtof_frame_rnn_pytorch_weights.pth, bundled):
+   Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0).
+   Original work: M. Zehren, M. Alunno, P. Bientinesi, https://github.com/MZehren/ADTOF
+   (its README states that the repository content is CC BY-NC-SA 4.0; its LICENSE file is the CC BY-NC-SA 4.0
+   legal code, identical to LICENSES/LICENSE-CC-BY-NC-SA-4.0.txt). Attribution is given here and in NOTICE.txt.
+   The weights were converted to PyTorch by the ADTOF-pytorch port. Because the licence is ShareAlike, any
+   adapted version of the weights must be shared under CC BY-NC-SA 4.0 as well. NON-COMMERCIAL use only.
+   Reference papers: Zehren et al., ISMIR 2021 and Signals 2023, 4, 768-787 (doi:10.3390/signals4040042).
+   Port code (vendor/ADTOF-pytorch/src/adtof_pytorch/*.py): by Xavier Riley,
+   https://github.com/xavriley/ADTOF-pytorch . STATUS - UNRESOLVED: that repository has NO LICENSE file
+   (checked 2026-12-12: raw LICENSE and LICENSE.md return 404; README and pyproject.toml declare no licence).
+   In issue #3 (https://github.com/xavriley/ADTOF-pytorch/issues/3) the author wrote on 2026-09-02:
+   "I'll add an MIT licence for the code. The weights are derived from the upstream CC BY-NC-SA 4.0 so that
+   would still apply." A later comment (2026-10-29) notes that the LICENSE file still had not been added.
+   Until it is added, the code is formally "all rights reserved" by default; DTXify relies on the author's
+   written statement of intent and keeps the attribution in vendor/ADTOF-pytorch/NOTICE.txt. If you are the
+   port's author and object to this, write to DTXify@outlook.com and the file will be removed or replaced.
+   DTXify modifies one file of the port: audio.py imports a numba-free subset of librosa (_librosa_lite.py)
+   instead of librosa. The other port files are byte-identical to upstream main as of 2026-12-12.
+
+4. beat_this (CPJKU, JKU Linz) - beat / downbeat tracking
+   Code and the published final0 checkpoint: MIT (LICENSE-beat_this-MIT.txt), https://github.com/CPJKU/beat_this
+   (README "License" section; maintainer confirmation in issue #16). The project notes that some training
+   files are copyrighted or under limited Creative Commons licences; users assess their own use case.
+
+5. Public drum kit (kits/public/)
+   hh, hho, bd, tt, lt, ft, cy: synthesised by DTXify (MIT).
+   sd_pub.wav (C/D snare): CC0 1.0 TR-808 snare one-shot (Michael Fischer / Technopolis, 1994; CC0 repackage by
+   TidalCycles, https://github.com/tidalcycles/sounds-tr808-fischer; LICENSE-CC0-1.0-tr808.txt) plus DTXify's
+   own synthesised 185 Hz body and high-frequency wire tail. "Roland" and "TR-808" are trademarks of Roland
+   Corporation; this is a community-recorded one-shot, not an official Roland library.
+
+6. OpenCC character tables (opencc_JPVariants.txt, opencc_TSCharacters.txt): Apache-2.0
+   (LICENSE-Apache-2.0.txt), from BYVoid/OpenCC via opencc-python-reimplemented.
+   Note: DTXify 1.0 no longer uses these tables (charts are written as UTF-8); they are kept only for now.
+
+7. Drum channel mapping follows TubeDTX scripts/midi_to_dtx.py (Apache-2.0, https://github.com/kidonaru/TubeDTX).
+   No TubeDTX code is bundled.
+
+8. Python packages bundled in python\Lib\site-packages (win_amd64 wheels from PyPI; torch and torchaudio
+   from the PyTorch CPU wheel index): summary table LICENSES/PYTHON_PACKAGES.txt, per-package licence files
+   LICENSES/packages/<package>/. librosa (ISC) is NOT bundled as a package; the few functions copied from
+   librosa 1.0.1 (https://github.com/librosa/librosa) carry its ISC notice in
+   vendor/ADTOF-pytorch/src/adtof_pytorch/_librosa_lite.py.
+   sphn 0.2.1: Apache-2.0 (wheel LICENSE, LICENSES/packages/sphn/LICENSE), https://github.com/kyutai-labs/sphn
+
+9. Python itself (python\): CPython 3.12.16, PSF License, as an astral-sh python-build-standalone Windows
+   x86_64 "install_only" build that also contains Tcl/Tk, OpenSSL, zlib, libffi and others under their own
+   licences (LICENSE-Python-and-runtime-components.txt). The full component list is published by the project:
+   https://github.com/astral-sh/python-build-standalone
+
+10. FFmpeg (ffmpeg\ffmpeg.exe) - LGPL-2.1-or-later, run only as a separate command-line process
+   A minimal audio-only build of unmodified FFmpeg 9.0.2, cross-compiled with mingw-w64 and configured WITHOUT
+   --enable-gpl / --enable-version3 / --enable-nonfree. Statically linked: libogg 1.3.6 and libvorbis 1.3.7
+   (BSD-3-Clause, Xiph.Org). Licence texts: LICENSE-LGPL-2.1-ffmpeg.txt, LICENSE-libogg-BSD.txt,
+   LICENSE-libvorbis-BSD.txt.
+   Corresponding source (all unmodified release tarballs):
+     FFmpeg 9.0.2   https://ffmpeg.org/releases/ffmpeg-9.0.2.tar.xz
+                    sha256 8c3850283eb25fa026482078a04051e0be17347b09ef81a0849bec15a96e002e
+                    (git tag n9.0.2: https://github.com/FFmpeg/FFmpeg/tree/n9.0.2)
+     libogg 1.3.6   https://downloads.xiph.org/releases/ogg/libogg-1.3.6.tar.xz
+                    sha256 5c8253428e181840cd20d41f3ca16557a9cc04bad4a3d04cce84808677fa1061
+     libvorbis 1.3.7 https://downloads.xiph.org/releases/vorbis/libvorbis-1.3.7.tar.xz
+                    sha256 b33cc4934322bcbf6efcbacf49e3ca01aadbea4114ec9589d1b1e9d20f72954b
+   Build script and the exact ./configure options: tools/ffmpeg/build.sh (and tools/ffmpeg/SOURCES.txt).
+   The same three tarballs and the script are also attached to every DTXify release as
+   DTXify-ffmpeg-source.tar.gz (LGPL source offer). You may replace ffmpeg\ffmpeg.exe with your own build.
+
+11. LGPL libraries inside bundled Python wheels (dynamic libraries; you may replace them with your own
+   builds of the same library version by swapping the file in the folder shown):
+   - libsndfile 1.2.2 (LGPL-2.1-or-later), inside the soundfile 0.14.0 wheel:
+       python\Lib\site-packages\_soundfile_data\libsndfile_x64.dll
+       source https://github.com/libsndfile/libsndfile/releases/tag/1.2.2
+       binaries built by https://github.com/bastibe/libsndfile-binaries
+   - libsoxr 0.1.3 (LGPL-2.1-or-later), inside the soxr 1.2.0 wheel:
+       python\Lib\site-packages\soxr\soxr_ext.pyd (statically contains libsoxr; Python binding is
+       https://github.com/dofuuz/python-soxr/tree/v1.2.0 , libsoxr source is its "soxr" submodule
+       https://github.com/dofuuz/soxr ; original project https://sourceforge.net/projects/soxr/ )
+   - LAME (LGPL-2.1-or-later; the lameenc binding is LGPL-3.0-or-later), inside the lameenc 1.9.0 wheel:
+       python\Lib\site-packages\lameenc.cp312-win_amd64.pyd (statically contains LAME)
+       source https://github.com/chrisstaite/lameenc/tree/v1.9.0 ; its build script fetches LAME 4.0:
+       https://sourceforge.net/projects/lame/files/lame/4.0/
+     Because lameenc.pyd contains LAME statically, you can relink by rebuilding the wheel from the sources above
+     (pip install lameenc --no-binary lameenc) and replacing the .pyd.
+   - numpy / scipy ship OpenBLAS and the gfortran runtime (BSD / GPL-3.0 with GCC runtime exception); torch ships
+     OpenMP and other runtimes under their own licences (see the per-package licence files).
+
+12. DTXify.ico (icon): artwork generated with an AI image generator for DTXify and approved by the DTXify author
+   (hourglass, music file, three drum-chart bars). It is distributed under DTXify's MIT licence.
+   Source image and conversion script: tools/launcher/ (icon_src.jpg, make_icons.py).
+
+Overall: ADTOF weights are CC BY-NC-SA 4.0 and the Demucs weights are research-only according to their author,
+so the package is for NON-COMMERCIAL use only. Charts produced by DTXify are derived from the input song; the
+song's copyright stays with its rights holders. Copyright complaints: DTXify@outlook.com

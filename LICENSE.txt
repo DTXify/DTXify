@@ -1,0 +1,41 @@
+MIT License
+
+Copyright (c) 2026 DTXify (DTXify@outlook.com)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+-------------------------------------------------------------------------------
+Scope of this licence
+
+The MIT License above covers ONLY DTXify's own code and files: autochart_core.py,
+gui.py, i18n.py, branding.py, DTXify.bat, DTXify-debug.bat, the DTXify.exe launcher
+and its sources (tools/launcher), the build and test scripts in tools/, the DTXify
+icon, the DTXify-synthesised drum sounds in kits/public, and DTXify's documentation.
+
+It does NOT cover:
+- the model weights (ADTOF: CC BY-NC-SA 4.0; Demucs htdemucs: research /
+  non-commercial use only; beat_this: MIT from its own authors);
+- the bundled third-party code and programs (Python, Python packages, FFmpeg,
+  libogg/libvorbis, Demucs, beat_this, the ADTOF-pytorch port, librosa excerpts,
+  OpenCC tables), which keep their own licences;
+- the TR-808 snare one-shot inside kits/public/sd_pub.wav (CC0 1.0).
+Details: NOTICE.txt and LICENSES/THIRD_PARTY_LICENSES.txt.
+
+Because of the ADTOF and Demucs model weights, the DTXify package as distributed
+may be used for non-commercial purposes only.

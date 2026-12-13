@@ -1,0 +1,44 @@
+DTXify - notices
+================
+
+DTXify turns a song into DTXMania drum charts (BASIC / ADVANCED / EXTREME / MASTER).
+Version 1.0.0. Contact (questions and copyright complaints): DTXify@outlook.com
+
+Inspired by DTXMania © 2000 FROM / Kenji Yamazaki. Not affiliated with or endorsed by the DTXMania project.
+DTXify writes charts for DTXManiaNX (https://github.com/limyz/DTXmaniaNX), which is not bundled.
+
+DTXify's own code: MIT License (LICENSE.txt). The MIT License covers only DTXify's own code; it does
+NOT cover the model weights or the bundled third-party components listed below.
+
+NON-COMMERCIAL USE ONLY. This package bundles the ADTOF drum-transcription model weights, which are
+licensed CC BY-NC-SA 4.0 (Attribution - NonCommercial - ShareAlike), and the Demucs htdemucs model
+weights, which their author describes as provided for scientific (research) purposes only.
+
+Music copyright. DTXify does not hold the copyright to any music and ships no songs. Only convert songs
+that you legally own. Charts made by DTXify are derived from the input song; the song's copyright stays
+with its rights holders. Copyright complaints: DTXify@outlook.com (handled promptly).
+
+Third-party components (full details, versions and source links: LICENSES/THIRD_PARTY_LICENSES.txt)
+- Demucs v4 (htdemucs), Meta Platforms, Inc.: code MIT. Model weights: not covered by MIT; research /
+  non-commercial use only (author's statement, facebookresearch/demucs issue #327). Bundled.
+- ADTOF (Zehren, Alunno, Bientinesi): model weights CC BY-NC-SA 4.0 (https://github.com/MZehren/ADTOF).
+  Bundled through the ADTOF-pytorch port by Xavier Riley (https://github.com/xavriley/ADTOF-pytorch).
+  The port's code has no licence file yet; see LICENSES/THIRD_PARTY_LICENSES.txt item 3 and
+  vendor/ADTOF-pytorch/NOTICE.txt.
+- beat_this (CPJKU, JKU Linz): code and final0 checkpoint MIT.
+- librosa 1.0.1 excerpts (ISC) in vendor/ADTOF-pytorch/src/adtof_pytorch/_librosa_lite.py.
+- Public drum kit (kits/public): hh, hho, bd, tt, lt, ft, cy synthesised by DTXify; sd_pub.wav = CC0 1.0
+  TR-808 snare one-shot (Michael Fischer / Technopolis, 1994; TidalCycles repackage,
+  https://github.com/tidalcycles/sounds-tr808-fischer) plus DTXify's own synthesised body and wire tail.
+  "Roland" and "TR-808" are trademarks of Roland Corporation; this is not an official Roland library.
+- OpenCC character tables (opencc_*.txt): Apache-2.0 (LICENSES/LICENSE-Apache-2.0.txt).
+- Drum channel mapping follows TubeDTX scripts/midi_to_dtx.py (Apache-2.0). No TubeDTX code is bundled.
+- FFmpeg 9.0.2 (ffmpeg\ffmpeg.exe): minimal audio-only build, LGPL-2.1-or-later, with libogg 1.3.6 and
+  libvorbis 1.3.7 (BSD-3-Clause) statically linked. Source and build script: see
+  LICENSES/THIRD_PARTY_LICENSES.txt item 10 and tools/ffmpeg/.
+- CPython 3.12.16 (PSF License; python-build-standalone, with Tcl/Tk, OpenSSL, zlib, libffi, ...).
+- Python packages (torch, torchaudio, numpy, scipy, soundfile, soxr, lameenc, demucs, ...): their own
+  licences, LICENSES/PYTHON_PACKAGES.txt and LICENSES/packages/. LGPL libraries inside them
+  (libsndfile, libsoxr, LAME): LICENSES/THIRD_PARTY_LICENSES.txt item 11.
+- DTXify icon (DTXify.ico): artwork made for DTXify with an AI image generator and approved by the
+  DTXify author; covered by DTXify's MIT licence. Source image and script: tools/launcher/.
