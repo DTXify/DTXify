@@ -20,6 +20,8 @@ To play the charts you need [DTXManiaNX](https://github.com/limyz/DTXmaniaNX/rel
 
 The interface is available in 廣東話, 繁體中文, English and 日本語 (menu **Language**, left of **Help**).
 
+**Disk space:** DTXify keeps separated drum stems for each song in `_work` (around 300 MB per song). After a chart is made, you can safely delete the song folders inside `_work` to free space. Your charts are not affected; re-charting the same song will just take longer. Keep the `_work` folder itself.
+
 ## Licence
 
 - **DTXify's own code is under the [MIT License](LICENSE.txt).** The MIT License covers only DTXify's own code.
@@ -42,8 +44,7 @@ See [BUILD.md](BUILD.md).
 
 ## Support development
 
-<!-- PLACEHOLDER: donations are labelled "support development". Add the real link here once it has been decided. -->
-DTXify is free. If you would like to support its development, a donation option may be added here later.
+DTXify is free and always will be. If you enjoy it and would like to support its development, you can buy me a coffee on [Ko-fi](https://ko-fi.com/dtxify). Thank you!
 
 ## Contact
 
