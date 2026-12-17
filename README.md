@@ -44,7 +44,9 @@ See [BUILD.md](BUILD.md).
 
 ## Support development
 
-DTXify is free and always will be. If you enjoy it and would like to support its development, you can buy me a coffee on [Ko-fi](https://ko-fi.com/dtxify). Thank you!
+DTXify is free and always will be. If you enjoy it and would like to support its development, you can buy me a coffee on Ko-fi. Thank you!
+
+<a href="https://ko-fi.com/dtxify"><img src="https://storage.ko-fi.com/cdn/kofi5.png?v=3" height="36" alt="Support DTXify on Ko-fi"></a>
 
 ## Contact
 
