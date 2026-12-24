@@ -2,7 +2,7 @@ DTXify - notices
 ================
 
 DTXify turns a song into DTXMania drum charts (BASIC / ADVANCED / EXTREME / MASTER).
-Version 1.0.0. Contact (questions and copyright complaints): DTXify@outlook.com
+Version 1.0.2. Contact (questions and copyright complaints): DTXify@outlook.com
 
 Inspired by DTXMania © 2000 FROM / Kenji Yamazaki. Not affiliated with or endorsed by the DTXMania project.
 DTXify writes charts for DTXManiaNX (https://github.com/limyz/DTXmaniaNX), which is not bundled.

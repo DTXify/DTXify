@@ -1,4 +1,4 @@
-DTXify for DTXmania   (version 1.0.0)
+DTXify for DTXmania   (version 1.0.2)
 =========================
 Inspired by DTXMania © 2000 FROM / Kenji Yamazaki. Not affiliated with or endorsed by the DTXMania project.
 Contact: DTXify@outlook.com

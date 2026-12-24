@@ -114,6 +114,12 @@ STRINGS = {
      "zh-Hant": "難度：",
      "ja": "難易度："
     },
+    "chk_cleanup": {
+     "en": "Delete temporary files of a song after it is generated",
+     "yue": "生成完成後刪除該首歌嘅暫存檔",
+     "zh-Hant": "生成完成後刪除該首歌的暫存檔",
+     "ja": "生成が完了した曲の一時ファイルを削除する"
+    },
     "chk_loud": {
      "en": "Match loudness to the original song",
      "yue": "音量跟返原曲",

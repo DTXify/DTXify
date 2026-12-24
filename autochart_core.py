@@ -881,6 +881,98 @@ def soft_limit(x, sr, thr=0.93):
     return (x * g[:, None]).astype("float32")
 
 
+# ---------------------------------------------------------------- v1.0.2 backing-track loudness (quiet vocals fix)
+# Old behaviour: the gain matched the simulated mix (accompaniment + public drum chips) to the original song, but only
+# the accompaniment was scaled.  The public chips are loud, so for quiet originals the accompaniment (and the vocals in
+# it) was cut by up to ~11 dB.  Now:
+#   * the accompaniment gain is never negative (the accompaniment is never turned down);
+#   * if the accompaniment is quieter than BGM_TARGET_LUFS it is raised towards that target, limited by a true-peak
+#     ceiling (BGM_TP_CEIL_DBTP) and by BGM_MAX_BOOST_DB (a look-ahead limiter is used only if the ceiling is exceeded);
+#   * if the public drum chips are then louder, relative to the accompaniment, than the original drums were relative to
+#     the original accompaniment (plus DRUM_KIT_ALLOW_DB for the deliberately punchy public kit), the drum chips are
+#     lowered through the .dtx #VOLUMExx values (never below DRUM_VOL_MIN_PCT of their normal value); the accompaniment
+#     is not touched again.  The kit wav files stay bit-exact copies of kits/public.
+#   * pre.ogg (song preview) gets the same gain as bgm.ogg.
+BGM_TARGET_LUFS = -14.0     # unified accompaniment loudness target
+BGM_TP_CEIL_DBTP = -1.0     # true-peak ceiling
+BGM_MAX_BOOST_DB = 12.0     # never boost more than this
+DRUM_BALANCE = True         # False = keep the normal drum #VOLUME values
+DRUM_KIT_ALLOW_DB = 6.0     # public kit may be this much louder (rel. to accompaniment) than the original drums
+DRUM_TRIM_MAX_DB = 12.0     # largest drum reduction
+DRUM_VOL_MIN_PCT = 25       # a drum #VOLUME never goes below this percentage of its normal value
+
+
+def _true_peak_db(x):
+    from scipy.signal import resample_poly
+    if len(x) == 0:
+        return -120.0
+    up = resample_poly(np.asarray(x, dtype="float64"), 4, 1, axis=0)
+    return float(20 * np.log10(np.abs(up).max() + 1e-12))
+
+
+def plan_bgm_gain(bgm, sr):
+    """-> (gain, info).  gain >= 1 always; bgm * gain aims at BGM_TARGET_LUFS with true peak <= ceiling."""
+    l_b = _lufs(bgm, sr)
+    tp_b = _true_peak_db(bgm)
+    info = dict(lufs_bgm_before=round(l_b, 2), tp_bgm_before=round(tp_b, 2), target_lufs=BGM_TARGET_LUFS)
+    if not np.isfinite(l_b) or l_b >= BGM_TARGET_LUFS:
+        info.update(boost_db=0.0, limited_by="none" if np.isfinite(l_b) else "silent")
+        return 1.0, info
+    want = BGM_TARGET_LUFS - l_b
+    head = BGM_TP_CEIL_DBTP - tp_b          # boost allowed by the true-peak ceiling
+    boost = max(0.0, min(want, head, BGM_MAX_BOOST_DB))
+    lim = "target" if boost >= want - 1e-6 else ("true_peak" if head <= BGM_MAX_BOOST_DB else "max_boost")
+    info.update(boost_db=round(boost, 2), limited_by=lim)
+    return float(10 ** (boost / 20)), info
+
+
+def limit_true_peak(x, sr, ceil_db=None):
+    """Look-ahead peak limiter (uses soft_limit) that also holds the 4x true peak at ceil_db."""
+    ceil_db = BGM_TP_CEIL_DBTP if ceil_db is None else ceil_db
+    y = x
+    for margin in (0.2, 0.5, 1.0):
+        if _true_peak_db(y) <= ceil_db + 0.05:
+            break
+        y = soft_limit(y, sr, thr=float(10 ** ((ceil_db - margin) / 20)))
+    tp = _true_peak_db(y)
+    if tp > ceil_db + 0.05:
+        y = (y * float(10 ** ((ceil_db - tp) / 20))).astype("float32")
+    return y
+
+
+def drum_bus(n, ch, chips, place, sr):
+    out = np.zeros((n, ch), dtype="float32")
+    for t, ci in place:
+        a = int(round(t * sr)); x = chips[ci]
+        if a < 0 or a >= n:
+            continue
+        m = min(len(x), n - a); out[a:a + m] += x[:m]
+    return out
+
+
+def plan_drum_trim(drums_orig, nodrums_orig, chips, place, bgm_after, sr):
+    """-> (trim_db <= 0, info): kit drums vs new accompaniment, compared with original drums vs original accompaniment."""
+    info = {}
+    try:
+        db = drum_bus(len(bgm_after), bgm_after.shape[1], chips, place, sr)
+        n = min(len(drums_orig), len(db), len(nodrums_orig))
+        l_kit, l_bgm = _lufs(db[:n], sr), _lufs(bgm_after[:n], sr)
+        l_dr, l_nd = _lufs(drums_orig[:n], sr), _lufs(nodrums_orig[:n], sr)
+        info.update(lufs_kit_drums=round(l_kit, 2), lufs_bgm_after=round(l_bgm, 2),
+                    lufs_orig_drums=round(l_dr, 2), lufs_nodrums=round(l_nd, 2))
+        if not DRUM_BALANCE or not all(np.isfinite(v) for v in (l_kit, l_bgm, l_dr, l_nd)):
+            info.update(drum_trim_db=0.0)
+            return 0.0, info
+        rel_kit = l_kit - l_bgm
+        rel_allowed = (l_dr - l_nd) + DRUM_KIT_ALLOW_DB
+        trim = min(0.0, max(-DRUM_TRIM_MAX_DB, rel_allowed - rel_kit))
+        info.update(rel_kit_db=round(rel_kit, 2), rel_allowed_db=round(rel_allowed, 2), drum_trim_db=round(trim, 2))
+        return float(trim), info
+    except Exception as e:  # never fail a chart because of the balance check
+        info.update(drum_trim_db=0.0, drum_balance_error=str(e))
+        return 0.0, info
+
+
 # ---------------------------------------------------------------- backing-track repair (no-note stretches)
 # Demucs sometimes files drum-like non-drum instruments (an intro, a synth riser...) under "drums".  The chart has
 # no notes there, so the drumless backing track would be missing them.  In every stretch longer than
@@ -1205,7 +1297,7 @@ def run(audio, out_dir=None, title=None, artist="", banner=None,
         lufs=-8.0, lead_bars=1, no_refine=False, thresholds="0.22,0.24,0.32,0.22,0.30",
         make_zip_file=True, work_dir=None, log_fn=None, progress_fn=None,
         loudness_match=True, max_wav=1294, preimage_default="banner.jpg",
-        dtx_root=None):
+        dtx_root=None, cleanup_work=None):
     """GUI-independent core.  Returns dict(song_dir, zip, meta)."""
     if log_fn:
         set_logger(log_fn)
@@ -1319,40 +1411,70 @@ def run(audio, out_dir=None, title=None, artist="", banner=None,
     gain, rep = 1.0, {}
     rend = render_mix(bgm, chips, place, sr)
     m_n = min(len(mix), len(rend))
+    nd_orig = bgm.copy()          # drumless stem before any gain (reference for the drum balance)
     if loudness_match:
-        # match the climax (preview window) loudness, where the drop is heard; whole-song is logged too
+        # v1.0.2: never turn the accompaniment down; raise a quiet accompaniment towards BGM_TARGET_LUFS
         c0, c1 = int(p0 * sr), min(int(p1 * sr), m_n)
-        l_o, l_r = _lufs(mix[c0:c1], sr), _lufs(rend[c0:c1], sr)
-        gain = 10 ** ((l_o - l_r) / 20) * 10 ** (0.3 / 20)  # +0.3 dB for limiter loss
-        gain = min(gain, 10 ** (6 / 20))  # never push more than +6 dB
-        rep.update(lufs_orig=round(l_o, 2), lufs_render_before=round(l_r, 2))
-    bgm = soft_limit(bgm * gain, sr)
+        rep.update(lufs_orig=round(_lufs(mix[c0:c1], sr), 2), lufs_render_before=round(_lufs(rend[c0:c1], sr), 2))
+        gain, ginfo = plan_bgm_gain(bgm, sr)
+        rep.update(ginfo)
+    bgm = bgm * gain
+    if not loudness_match:
+        bgm = soft_limit(bgm, sr)
+    elif _true_peak_db(bgm) > BGM_TP_CEIL_DBTP:
+        bgm = limit_true_peak(bgm, sr)
     if not cstats.get("public"):  # public-kit static wavs stay bit-exact (no gain on the chips)
         chips = [soft_limit(c * gain, sr) if np.abs(c).max() * gain > 0.93 else c * gain for c in chips]
     rend = render_mix(bgm, chips, place, sr)
+    drum_trim_db = 0.0
+    if loudness_match and DRUM_BALANCE and cstats.get("public") and gain > 1.0 + 1e-6:   # only after a boost
+        drum_trim_db, dinfo = plan_drum_trim(drums[:n], nd_orig[:n], chips, place, bgm, sr)
+        rep.update(dinfo)
     a0, a1 = int(p0 * sr), min(int(p1 * sr), m_n)
     rep.update(gain_db=round(20 * np.log10(gain), 2),
                climax_lufs_orig=round(_lufs(mix[a0:a1], sr), 2), climax_lufs_render=round(_lufs(rend[a0:a1], sr), 2),
                climax_crest_orig=round(_crest_db(mix[a0:a1]), 2), climax_crest_render=round(_crest_db(rend[a0:a1]), 2),
                song_lufs_render=round(_lufs(rend[:m_n], sr), 2))
     log(f"BGM: all difficulties (MASTER included) use the drumless backing track bgm.ogg; "
-        f"overall gain {rep['gain_db']} dB; climax loudness: original {rep['climax_lufs_orig']} / output {rep['climax_lufs_render']} LUFS")
+        f"overall gain {rep['gain_db']} dB"
+        + (f" (accompaniment {rep.get('lufs_bgm_before')} LUFS, target {BGM_TARGET_LUFS} LUFS, limited by {rep.get('limited_by')})" if loudness_match else "")
+        + f"; climax loudness: original {rep['climax_lufs_orig']} / output {rep['climax_lufs_render']} LUFS")
     pad = np.zeros((int(round(shift * sr)), bgm.shape[1]), dtype="float32")
     # repair source = the original mix at the same gain; applied in step 7 once the notes of every difficulty are known
     bgm_fix_src = None
     if BGM_GAP_RESTORE:
         if msr == sr and len(mix) >= n and mix.shape[1] == bgm.shape[1] and _al <= BGM_GAP_ALIGN_MAX_DB:
-            bgm_fix_src = soft_limit(mix[:n] * gain, sr)
+            bgm_fix_src = mix[:n] * gain
+            if not loudness_match:
+                bgm_fix_src = soft_limit(bgm_fix_src, sr)
+            elif _true_peak_db(bgm_fix_src) > BGM_TP_CEIL_DBTP:
+                bgm_fix_src = limit_true_peak(bgm_fix_src, sr)
         else:
             log(f"BGM repair skipped: the original and the stems are not aligned (residual {_al:.1f} dB)")
     (work / "bgm_shift.txt").write_text(f"{float(shift):.10f}", encoding="utf-8")
     wav_table = []
     install_public_chips(song_dir, cstats)  # static public wavs, sha256-identical to kits/public
+    drum_vol_scale = 10 ** (drum_trim_db / 20)
+    drum_vols_written = []
     for j in range(len(chips)):
-        wav_table.append((b36(j + 2), f"{cstats['files'][j]}.{cstats['ext']}", cstats["vols"][j]))
+        v = int(cstats["vols"][j])
+        if drum_trim_db < -0.05:
+            v = max(int(round(v * DRUM_VOL_MIN_PCT / 100.0)), int(round(v * drum_vol_scale)), 1)
+        drum_vols_written.append(v)
+        wav_table.append((b36(j + 2), f"{cstats['files'][j]}.{cstats['ext']}", v))
+    rep.update(drum_trim_db=round(float(drum_trim_db), 2), drum_volumes=drum_vols_written,
+               drum_volumes_default=[int(v) for v in cstats["vols"][:len(chips)]])
+    if drum_trim_db < -0.05:
+        log(f"Drum balance: public drum chips lowered by {-drum_trim_db:.2f} dB via #VOLUME "
+            f"({rep['drum_volumes_default']} -> {drum_vols_written})")
     seg = mix[int(p0 * msr):int(p1 * msr)].copy()
     nin, nout = min(len(seg), int(0.3 * msr)), min(len(seg), int(1.2 * msr))
     seg[:nin] *= np.linspace(0, 1, nin)[:, None]; seg[-nout:] *= np.linspace(1, 0, nout)[:, None]
+    if loudness_match and gain > 1.0:   # preview at the same gain as bgm.ogg
+        seg = seg * gain
+        if _true_peak_db(seg) > BGM_TP_CEIL_DBTP:
+            seg = limit_true_peak(seg, msr)
+    rep.update(pre_gain_db=round(20 * float(np.log10(gain)), 2) if loudness_match else 0.0)
     write_ogg(song_dir / "pre.ogg", seg, msr)
     preimage = None
     if banner and Path(banner).exists():
@@ -1447,11 +1569,66 @@ def run(audio, out_dir=None, title=None, artist="", banner=None,
     if progress_fn:
         progress_fn(TOTAL, TOTAL, "Done")
     log(f"Done: {song_dir}")
+    # v1.0.2: the song is written (and installed / zipped) successfully -> remove this song's _work subfolder.
+    # Any error before this point raises, so a failed or unfinished song keeps its folder.
+    if (cleanup_work_enabled() if cleanup_work is None else bool(cleanup_work)):
+        cleanup_song_work(work)
     res = {"song_dir": str(song_dir), "zip": str(zpath) if zpath else None, "meta": meta}
     if install:
         res.update(install)
     return res
 
+
+
+# ---------------------------------------------------------------- v1.0.2: remove a song's own _work subfolder after success
+CLEANUP_WORK_KEY = "cleanup_work_after_success"   # settings.json, default on (a missing key means on)
+
+
+def cleanup_work_enabled():
+    """settings.json "cleanup_work_after_success": missing, unreadable or not a bool/recognised string = on."""
+    try:
+        v = load_settings().get(CLEANUP_WORK_KEY, True)
+    except Exception:
+        return True
+    if isinstance(v, str):
+        return v.strip().lower() not in ("0", "false", "off", "no")
+    if v is None:
+        return True
+    return bool(v)
+
+
+def cleanup_song_work(work, log_fn=None):
+    """Delete this song's own subfolder of _work after a successful run.  Never raises.
+    Only a folder strictly inside <app>/_work is deleted: never _work itself, never _work/staging,
+    never anything outside _work (e.g. a --work-dir elsewhere), never settings.json."""
+    note = log_fn or log
+    try:
+        root = (APP_DIR / "_work").resolve()
+        w = Path(work)
+        target = w.resolve()
+        if target == root or root not in target.parents:
+            return False
+        if target.parent == root and target.name.lower() == "staging":
+            return False
+        if w.is_symlink() or not target.is_dir():
+            return False
+        errors = []
+
+        def _onerror(func, path, exc_info):
+            errors.append(f"{path}: {exc_info[1]}")
+
+        shutil.rmtree(target, onerror=_onerror)
+        if target.exists() or errors:
+            note(f"Cleanup: could not fully delete the temporary folder {target.name} ({errors[0] if errors else 'still present'}); it was kept.")
+            return False
+        note(f"Cleanup: removed the temporary folder _work/{target.relative_to(root)}")
+        return True
+    except Exception as e:
+        try:
+            note(f"Cleanup: could not delete the temporary folder ({e}); it was kept.")
+        except Exception:
+            pass
+        return False
 
 def wid_to_int(w):
     return int(w, 36)

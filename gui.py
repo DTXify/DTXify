@@ -198,6 +198,8 @@ class App:
             ttk.Checkbutton(df, text=d.upper(), variable=var).pack(side="left", padx=6)   # game terms stay in English
         mf = ttk.Frame(opt); mf.grid(row=2, column=0, columnspan=3, sticky="w", padx=6, pady=2)
         self._reg(ttk.Checkbutton(mf, variable=self.loud_match), "chk_loud").pack(side="left")
+        self.cleanup_work = tk.BooleanVar(value=core.cleanup_work_enabled())   # settings.json, default on
+        self._reg(ttk.Checkbutton(mf, variable=self.cleanup_work), "chk_cleanup").pack(side="left", padx=12)
         bf = ttk.Frame(f); bf.pack(fill="x", pady=6)
         self.btn = self._reg(ttk.Button(bf, command=self.start), "btn_generate"); self.btn.pack(side="left")
         self.open_btn = self._reg(ttk.Button(bf, command=self.open_out), "btn_open_folder"); self.open_btn.pack(side="left", padx=8)
@@ -270,7 +272,7 @@ class App:
         if not self._ensure_dtx(): return
         kw = dict(audio=mp3, out_dir=None, title=self.v["title"].get(), artist=self.v["artist"].get(),
                   banner=self.v["banner"].get().strip().strip('"') or None, difficulties=",".join(diffs),
-                  loudness_match=self.loud_match.get())
+                  loudness_match=self.loud_match.get(), cleanup_work=self.cleanup_work.get())
         self.running = True; self.btn.config(state="disabled"); self.bar["value"] = 0; self._set_status("st_working")
         threading.Thread(target=self._work, args=(kw,), daemon=True).start()
 
